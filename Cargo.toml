@@ -1,0 +1,14 @@
+[package]
+name = "interleave-lab"
+version = "0.0.1"
+edition = "2024"
+description = "Deterministic experiments for rolling upgrades and rollbacks"
+publish = false
+default-run = "interleave"
+
+[[bin]]
+name = "interleave"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
