@@ -1,8 +1,8 @@
-use interleave_lab::orders::{CASES, Policy, matrix, run};
+use interleave_lab::orders::{CASES, Policy, Scenario, matrix, run};
 use std::process::ExitCode;
 
 const USAGE: &str = "Usage: interleave demo
-       interleave check <v1|v2|rolling|rollback> [--bridge]
+       interleave check <v1|v2|rolling|rollback|case-id> [--bridge]
        interleave sweep [--bridge]";
 
 fn main() -> ExitCode {
@@ -40,12 +40,16 @@ fn main() -> ExitCode {
             return ExitCode::SUCCESS;
         }
         ["check", name] => {
-            let Some((_, case)) = CASES.into_iter().find(|(key, _)| key == name) else {
-                eprintln!("{USAGE}");
+            let Some(case) = CASES
+                .into_iter()
+                .find_map(|(key, case)| (key == *name).then_some(case))
+                .or_else(|| Scenario::from_id(name))
+            else {
+                eprintln!("Unknown case. Try 'rolling' or 'v1-v2-t3-ab-lost'.\n{USAGE}");
                 return ExitCode::from(2);
             };
             let outcome = run(case, policy);
-            println!("{name} / {policy:?} / request 42");
+            println!("{} / {policy:?} / request 42", case.id());
             for line in &outcome.trace {
                 println!("{line}");
             }
@@ -59,13 +63,23 @@ fn main() -> ExitCode {
         ["sweep"] => {
             let mut total = 0;
             let mut failed = 0;
+            let mut first_failure = None;
             for case in matrix() {
                 total += 1;
                 if !run(case, policy).passed() {
                     failed += 1;
+                    first_failure.get_or_insert(case);
                 }
             }
             println!("{policy:?}: {failed}/{total} scenarios failed");
+            if let Some(case) = first_failure {
+                let flag = if policy == Policy::Bridge {
+                    " --bridge"
+                } else {
+                    ""
+                };
+                println!("First failure: interleave check {}{flag}", case.id());
+            }
             failed == 0
         }
         ["--help" | "-h"] if policy == Policy::Rename => {

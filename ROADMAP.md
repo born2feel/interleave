@@ -11,7 +11,7 @@ Our first users are Rust maintainers changing a wire format, stored record or re
 - [x] Compare a direct key rename with a compatibility bridge in both directions.
 - [x] Enumerate 112 schedules and test CLI exit codes.
 - [x] Define a CI workflow for Linux and Windows.
-- [ ] Verify the first hosted CI run after publication.
+- [x] Verify the [first hosted CI run](https://github.com/born2feel/interleave/actions/runs/51463680402) on Linux and Windows.
 
 ## Delivery plan
 
