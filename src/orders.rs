@@ -38,6 +38,68 @@ pub const CASES: [(&str, Scenario); 4] = [
 ];
 
 impl Scenario {
+    /// The ID describes the workload inputs, independent of policy and sweep order.
+    pub fn id(&self) -> String {
+        let version = |v| match v {
+            Version::V1 => "v1",
+            Version::V2 => "v2",
+        };
+        let worker = |w| match w {
+            Worker::A => 'a',
+            Worker::B => 'b',
+        };
+        format!(
+            "{}-{}-t{}-{}{}-{}",
+            version(self.initial),
+            version(self.target),
+            self.switch_at,
+            worker(self.first),
+            worker(self.retry),
+            if self.drop_ack { "lost" } else { "ack" }
+        )
+    }
+
+    /// Parse a canonical ID. The library can schedule arbitrary u64 switch ticks.
+    pub fn from_id(id: &str) -> Option<Self> {
+        let mut parts = id.split('-');
+        let version = |v| match v {
+            "v1" => Some(Version::V1),
+            "v2" => Some(Version::V2),
+            _ => None,
+        };
+        let initial = version(parts.next()?)?;
+        let target = version(parts.next()?)?;
+        let tick = parts.next()?.strip_prefix('t')?;
+        let switch_at = tick.parse::<u64>().ok()?;
+        if tick != switch_at.to_string() {
+            return None;
+        }
+        let [first, retry] = *parts.next()?.as_bytes() else {
+            return None;
+        };
+        let worker = |w| match w {
+            b'a' => Some(Worker::A),
+            b'b' => Some(Worker::B),
+            _ => None,
+        };
+        let drop_ack = match parts.next()? {
+            "lost" => true,
+            "ack" => false,
+            _ => return None,
+        };
+        if parts.next().is_some() {
+            return None;
+        }
+        Some(Self {
+            initial,
+            target,
+            switch_at,
+            first: worker(first)?,
+            retry: worker(retry)?,
+            drop_ack,
+        })
+    }
+
     pub const fn new(initial: Version, target: Version) -> Self {
         Self {
             initial,

@@ -4,7 +4,7 @@
 
 A developer downloads one file from CI and recreates a duplicate order locally. The final demo starts with an empty working directory apart from a checkout and that file.
 
-All six items below are planned. Task IDs are local tracking IDs. The proposed commands and formats do not ship in 0.0.1.
+Track the six issues in the [v0.1 milestone](https://github.com/born2feel/interleave/milestone/1). Only checked items are implemented on this branch.
 
 | ID | Issue title | Estimate | Depends on |
 | --- | --- | --- | --- |
@@ -19,9 +19,9 @@ All six items below are planned. Task IDs are local tracking IDs. The proposed c
 
 Derive the ID from direction, switch tick, both routes and reply outcome. Keep the policy in the experiment metadata so the same ID compares both policies.
 
-- [ ] Test all 112 IDs for uniqueness and stable round trips.
-- [ ] Change enumeration order in a test and verify the mapping stays identical.
-- [ ] Print a failing ID in the sweep summary and run it directly from the CLI.
+- [x] Test all 112 IDs for uniqueness and stable round trips.
+- [x] Change enumeration order in a test and verify the mapping stays identical.
+- [x] Print a failing ID in the sweep summary and run it directly from the CLI.
 
 ### IL-02 · Keep typed events separate from terminal output
 

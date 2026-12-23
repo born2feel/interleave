@@ -49,6 +49,19 @@ Numbers in parentheses count committed orders. **Rename** switches the key immed
 
 `check` also accepts `v1`, `v2` and `rollback`. Exit 1 signals a violated invariant. Invalid arguments exit 2. The demo always exits 0 so it can display both policies.
 
+## Reproduce a sweep failure
+
+The sweep prints a command for its first failure. Run the same case twice to isolate the effect of the repair.
+
+```sh
+cargo run -- check v1-v2-t0-ab-lost
+cargo run -- check v1-v2-t0-ab-lost --bridge
+```
+
+Read `v1-v2-t0-ab-lost` from left to right. B switches from v1 to v2 at tick 0. A handles the first attempt, B handles a retry, and the first reply is lost. Change `lost` to `ack` for a delivered reply. The route still records the intended retry worker even when the retry never runs.
+
+IDs come from inputs and stay the same across policies and sweep orderings. The CLI accepts unsigned decimal ticks without leading zeroes up to the maximum `u64`. The built-in sweep uses only ticks 0 through 6. For homogeneous controls the tick is recorded but no switch occurs.
+
 ## What did we cover?
 
 The sweep enumerates **2** upgrade directions × **7** switch times × **2** initial workers × **2** retry workers × **2** reply outcomes. Each run checks that one logical request creates exactly one order. The counts describe this bounded matrix. They do not estimate a production failure rate.
